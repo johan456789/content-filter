@@ -505,3 +505,4 @@ unwire.hk###top-bar-post-title
 ! back-to-top svg id. The toolbar is the only share group with three buttons before the share links.
 www.wealth.com.tw##div:has(> div > button + button + button + a[href*="/share"])
 www.wealth.com.tw##div:has(> div > button > svg > g[id="icon/back-to-top-copy"])
+nownews.com##aside.article-aside
