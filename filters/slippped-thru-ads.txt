@@ -155,3 +155,8 @@ themirror.com##div.fs-flying-carpet-v3
 ! created, so the band is matched by its own class rather than the gpt slot id.
 www.wealth.com.tw##div.E8FNb
 www.wealth.com.tw##div._FcTD
+
+! 倉頡字典.com (xn--0vqu8au0tro7d.com): the empty 頁首廣告 slot under the nav. With the AdSense ad blocked the
+! .lead-ad wrapper still holds its min-height (mobile: min(100vw,480px) + padding), leaving a blank band.
+! Anchor on the static lead-ad / data-lead-ad markers; both the mobile (--m) and desktop (--d) variants match.
+xn--0vqu8au0tro7d.com##.lead-ad[data-lead-ad]
