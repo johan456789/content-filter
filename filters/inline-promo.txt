@@ -110,3 +110,7 @@ tomshardware.com##.flcw-popup-position.custom-widget-membership
 ! not JS-toggled). Hiding the wrapper rather than the button drops its 12px margin too.
 ! Two matches on mobile (top and end of article), one on desktop.
 www.cnbc.com##.RelatedQuotes-cfaButtonContainer
+
+! nypost.com: autoplay "Today's Video Headlines" player at the top of the article (also floats
+! into the corner on scroll). Hide the static featured-image wrapper that holds the player.
+nypost.com##.featured-image__wrapper:has(.nyp-video-player)

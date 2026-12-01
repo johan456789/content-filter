@@ -102,3 +102,7 @@ variety.com##.injected-related-story
 ! aside.related-posts in the raw server HTML; one match on mobile.
 unwire.hk##aside.related-posts
 mashable.com##div.mx-auto:has(> div.flex > strong)
+
+! nypost.com: "Explore More" related-articles card inside the article body. Anchored on the static
+! single__inline-module aside that wraps inline-module--more; hiding the aside drops its margins too.
+nypost.com##.single__inline-module:has(> .inline-module--more)
