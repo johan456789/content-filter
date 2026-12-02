@@ -507,3 +507,4 @@ www.wealth.com.tw##div:has(> div > button + button + button + a[href*="/share"])
 www.wealth.com.tw##div:has(> div > button > svg > g[id="icon/back-to-top-copy"])
 nownews.com##aside.article-aside
 news.cts.com.tw##.news-detail-meta-actions
+news.cts.com.tw##.news-breaking-bar
