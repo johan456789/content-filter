@@ -145,8 +145,16 @@ async function cmdScreenshot() {
   if (!url) throw new Error('Usage: screenshot <url> [--viewport=desktop|mobile] [--full] [--out=dir]')
   mkdirSync(outDir, { recursive: true })
   const { browser, page, vp } = await openPage(url, viewportName)
-  const base = `${urlDomain(url)}-${viewportName}${full ? '-full' : ''}`
+  const base = flags.name || `${urlDomain(url)}-${viewportName}${full ? '-full' : ''}`
   const pngPath = path.join(outDir, `${base}.png`)
+  if (flags['scroll-to']) {
+    await page.evaluate((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'center' }), flags['scroll-to'])
+    await page.waitForTimeout(1200)
+  }
+  if (flags.hide) {
+    await page.addStyleTag({ content: `${flags.hide}{display:none !important}` })
+    await page.waitForTimeout(500)
+  }
   await page.screenshot({ path: pngPath, fullPage: full })
   const htmlPath = path.join(outDir, `${base}.html`)
   writeFileSync(htmlPath, await page.content())
@@ -289,7 +297,7 @@ async function cmdValidate() {
   const url = positionals[0]
   const rule = positionals[1]
   const viewportName = flags.viewport || 'desktop'
-  if (!url || !rule) throw new Error('Usage: validate <url> <rule-or-selector> [--viewport=desktop|mobile]')
+  if (!url || !rule) throw new Error('Usage: validate <url> <rule-or-selector> [--viewport=desktop|mobile] [--scroll=pixels]')
   const parsed = rule.includes('##') ? parseRule(rule) : { domain: '', selector: rule, procedural: [] }
   const { browser, page } = await openPage(url, viewportName)
   const query = () => page.evaluate((sel) => {
@@ -315,6 +323,11 @@ async function cmdValidate() {
       }),
     }
   }, parsed.selector)
+  // Widgets that only mount once the page is scrolled (back-to-top buttons) need --scroll.
+  if (flags.scroll) {
+    await page.evaluate((s) => window.scrollTo(0, s), Number(flags.scroll))
+    await page.waitForTimeout(800)
+  }
   // JS-injected widgets (PopIn, Dable, Taboola, ad slots) render after load — poll before giving up.
   let res = await query()
   const deadline = Date.now() + 10000
@@ -343,6 +356,9 @@ Usage:
       Also saves full page HTML next to the PNG. --full captures full-page screenshot.
       --device='Pixel 7' sends a phone UA + isMobile so mobile-only templates render;
       combine with --viewport to keep the fixed coordinate space.
+      --scroll-to=<css selector> scrolls that element to the viewport centre before capturing.
+      --hide=<css selector> hides the matches with display:none !important (use for the "after" shot).
+      --name=<base> sets the output file base name (default <domain>-<viewport>).
       --referer sets the Referer header (bypasses some paywalls/meters).
       --accept-cookies clicks a common consent button before capturing.
       --brave drives the installed Brave (BRAVE_PATH overrides the binary) so Shields blocks ads
@@ -358,9 +374,11 @@ Usage:
       Find the bounding box of pixels changed between two screenshots (user annotation).
       Returns bbox + center in image pixel coordinates.
 
-  validate <url> <rule-or-selector> [--viewport=desktop|mobile] [--device=<name>]
+  validate <url> <rule-or-selector> [--viewport=desktop|mobile] [--device=<name>] [--scroll=pixels]
       Count matches of a CSS selector (or full uBlock rule like domain##sel:style(...))
-      on the live page; strips uBlock procedural pseudos before querying.`)
+      on the live page; strips uBlock procedural pseudos before querying.
+      The page is back at the top when counting; pass --scroll to count at a scrolled position
+      (needed for widgets that only exist after scrolling, e.g. back-to-top buttons).`)
       return
     }
     switch (cmd) {
