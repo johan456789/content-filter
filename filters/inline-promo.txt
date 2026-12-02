@@ -114,3 +114,7 @@ www.cnbc.com##.RelatedQuotes-cfaButtonContainer
 ! nypost.com: autoplay "Today's Video Headlines" player at the top of the article (also floats
 ! into the corner on scroll). Hide the static featured-image wrapper that holds the player.
 nypost.com##.featured-image__wrapper:has(.nyp-video-player)
+
+! storm.mg: in-article WSJ newsletter nudge ("市場正在關注哪些大事？每週導讀華爾街日報…"), repeated
+! after each page of the article. Hide the wrapper that holds the a.wsj_newsletter link.
+storm.mg##div:has(> a.wsj_newsletter)
