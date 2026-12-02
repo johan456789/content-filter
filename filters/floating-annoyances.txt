@@ -508,3 +508,8 @@ www.wealth.com.tw##div:has(> div > button > svg > g[id="icon/back-to-top-copy"])
 nownews.com##aside.article-aside
 news.cts.com.tw##.news-detail-meta-actions
 news.cts.com.tw##.news-breaking-bar
+
+! newtalk.tw (mobile): the fixed bottom bar (播放 / 分享 / 更多) and the round back-to-top button that appears
+! after scrolling. Both are semantic class names (nav.mobile-bar, button.back-to-top) rather than layout utilities.
+newtalk.tw##nav.mobile-bar
+newtalk.tw##button.back-to-top

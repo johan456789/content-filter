@@ -118,3 +118,8 @@ nypost.com##.featured-image__wrapper:has(.nyp-video-player)
 ! storm.mg: in-article WSJ newsletter nudge ("市場正在關注哪些大事？每週導讀華爾街日報…"), repeated
 ! after each page of the article. Hide the wrapper that holds the a.wsj_newsletter link.
 storm.mg##div:has(> a.wsj_newsletter)
+
+! newtalk.tw: the 頭條跑馬燈 headline ticker under the nav (section.app-marquee, aria-label=頭條跑馬燈) and the
+! in-article recommend links (全站首選 / 當前熱搜 / 現正最夯 ...). Hide the recommend-slot wrapper so its margin goes too.
+newtalk.tw##section.app-marquee
+newtalk.tw##.news-article-body__recommend-slot

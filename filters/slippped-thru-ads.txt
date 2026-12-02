@@ -160,3 +160,7 @@ www.wealth.com.tw##div._FcTD
 ! .lead-ad wrapper still holds its min-height (mobile: min(100vw,480px) + padding), leaving a blank band.
 ! Anchor on the static lead-ad / data-lead-ad markers; both the mobile (--m) and desktop (--d) variants match.
 xn--0vqu8au0tro7d.com##.lead-ad[data-lead-ad]
+
+! newtalk.tw: the 置頂廣告 band at the very top of the page, holding an autoplay YouTube video and a banner
+! under it. Anchored on the static section.app-top-ad.
+newtalk.tw##section.app-top-ad
