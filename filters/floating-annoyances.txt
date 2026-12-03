@@ -514,3 +514,8 @@ news.cts.com.tw##.news-breaking-bar
 ! after scrolling. Both are semantic class names (nav.mobile-bar, button.back-to-top) rather than layout utilities.
 newtalk.tw##nav.mobile-bar
 newtalk.tw##button.back-to-top
+
+! m.eprice.com.tw (mobile): fixed orange 評論 reply button and round back-to-top arrow floating over the thread.
+! Both are semantic class names (btn-floatReply, btn-back2top).
+m.eprice.com.tw##a.btn-floatReply
+m.eprice.com.tw##a.btn-back2top
