@@ -18,14 +18,15 @@ bunx playwright install chromium   # if browsers are not cached
 ### 1. Take canonical screenshots (fixed viewports)
 
 ```bash
-bun scripts/harvest.mjs screenshot <url> --viewport=desktop --out=tmp/
-bun scripts/harvest.mjs screenshot <url> --viewport=mobile --out=tmp/
+bun scripts/harvest.mjs screenshot <url> --viewport=desktop --brave --out=tmp/
+bun scripts/harvest.mjs screenshot <url> --viewport=mobile --device='Pixel 7' --brave --out=tmp/
 ```
 
 - Desktop = 1440×900, Mobile = 390×844, deviceScaleFactor 1 — **coordinates only map to these**.
+- **Always pass `--brave`, on every `screenshot`, `find` and `validate` run, and `--device='Pixel 7'` on mobile runs.** The user browses in Brave (usually Android), so a plain headless Chromium shows ads and layouts they never see. Every later example in this file omits the flags for brevity; add them.
 - Always take **both** — the annoying element is often mobile-only (sticky bars, mobile menus).
 - The script lazy-scrolls the page first so lazy-loaded content is present.
-- Add `--brave` (to `screenshot`, `find` and `validate`) to render in the installed Brave so Shields blocks ads like the user's browser. Without it a plain Chromium loads real ads where the user sees empty gray slots, and ad-slot markup the page only creates when its ad script runs is missing. It waits ~45s for Brave's filter lists to load. See `prompts/robust-rule.md` before anchoring on ad ids.
+- `--brave` renders in the installed Brave so Shields blocks ads like the user's browser. Without it a plain Chromium loads real ads where the user sees empty gray slots, and ad-slot markup the page only creates when its ad script runs is missing. It waits ~45s for Brave's filter lists to load, so run independent commands in parallel. See `prompts/robust-rule.md` before anchoring on ad ids.
 - It also saves the **full page HTML** (`tmp/<domain>-<viewport>.html`) — read this to understand the page before designing selectors.
 - If the element might be below the fold, also take `--full` (full-page screenshot) for desktop.
 
@@ -98,6 +99,7 @@ bun scripts/harvest.mjs validate <url> 'domain##selector'
 ```
 
 - Expect ≥1 match, ideally 1–3; too many = too broad, too few/none = wrong.
+- The page is back at the top when `validate` counts. For widgets that only exist after scrolling (back-to-top buttons, scroll-triggered bars) add `--scroll=<px>`, otherwise a correct selector reports 0.
 - Check the `matches` array — the matched elements must be the intended target.
 - For `:has-text()`/`:style()` rules (can't validate in browser), validate the CSS selector part and reason about the pseudo manually.
 - Iterate until correct.
@@ -131,11 +133,20 @@ After committing, take **cropped** before/after screenshots showing the element:
 
 0. If the user provided HTML, render the before/after from that HTML (step 1b), not the live page.
    Otherwise use the live page.
-1. Navigate to the page and scroll so the target element is visible in the viewport
-2. Take a **before** screenshot cropped to the relevant area (viewport only, not full-page)
-3. Hide the element with JavaScript: `document.querySelector('<selector>').style.display = 'none'`
-4. Take an **after** screenshot from the same scroll position, same crop
-5. **Actually upload both to the thread** — saving the files locally is not sending them.
+1. Use `harvest.mjs screenshot` (with `--brave`, and `--device='Pixel 7'` for mobile), not a hand-written
+   Playwright script, so the render matches the user's browser. Run the shots in parallel:
+   ```bash
+   bun scripts/harvest.mjs screenshot <url> --viewport=mobile --device='Pixel 7' --brave --out=<dir> \
+     --scroll-to='<selector>' --name=output-1-before-<name>
+   bun scripts/harvest.mjs screenshot <url> --viewport=mobile --device='Pixel 7' --brave --out=<dir> \
+     --scroll-to='<selector>' --hide='<selector>' --name=output-2-after-<name>
+   ```
+   `--scroll-to` centres the element, `--hide` applies `display:none !important` (comma-join several
+   selectors), `--name` sets the file name. Delete the `.html` it writes next to each PNG.
+2. The before is the viewport only (not `--full`). Same `--scroll-to`, same crop for the after.
+3. If the element appears only after scrolling, scroll to something below it so it is on screen. Capture
+   one pair per distinct place the rule set acts (e.g. page top, and mid-article).
+4. **Actually upload the pairs to the thread** — saving the files locally is not sending them.
    In kimaki: `kimaki upload-to-discord <before.png> <after.png>` (absolute paths, before first).
    Confirm the command printed `{"uploaded":[...]}` before telling the user the screenshots
    are attached, and send them in the same turn as the candidate rule — never wait to be asked.
