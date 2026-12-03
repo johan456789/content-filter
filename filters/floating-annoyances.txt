@@ -104,6 +104,7 @@ businessweekly.com.tw##.Single-top-icon
 udn.com##aside.article-content__social
 udn.com##section.article-content__plugins
 udn.com##a.udn--event__holder
+udn.com##.article-content__audio
 mirrormedia.mg##div[class*="promote-topic-swiper__Wrapper"]
 mirrormedia.mg##div[class*="SocialMediaAndDonateLink"]
 mirrordaily.news##.z-story-share-bar
