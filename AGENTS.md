@@ -143,6 +143,9 @@ After committing, take **cropped** before/after screenshots showing the element:
    ```
    `--scroll-to` centres the element, `--hide` applies `display:none !important` (comma-join several
    selectors), `--name` sets the file name. Delete the `.html` it writes next to each PNG.
+   If a one-off script is truly unavoidable, it must still render in Brave with the Pixel 7 profile:
+   copy `launch()` from `scripts/harvest.mjs` (Brave `executablePath`, `BRAVE_PATH` override, the
+   `ignoreDefaultArgs` list, and the filter-list warm-up wait). Plain Chromium leaves ads Shields would block.
 2. The before is the viewport only (not `--full`). Same `--scroll-to`, same crop for the after.
 3. If the element appears only after scrolling, scroll to something below it so it is on screen. Capture
    one pair per distinct place the rule set acts (e.g. page top, and mid-article).
@@ -198,6 +201,10 @@ bun scripts/agent-workspace.mjs create <name>     # → ../ublock-rule-gen-<name
 bun scripts/agent-workspace.mjs list
 bun scripts/agent-workspace.mjs remove <name>
 ```
+
+The `default` checkout can lag `main`, so the `AGENTS.md` loaded at session start may be stale. After
+creating a workspace, re-read `<workspace>/AGENTS.md` and run `bun scripts/harvest.mjs help` there, and
+follow those over the copy loaded at session start.
 
 Then run the agent with that directory as its cwd. In kimaki:
 
