@@ -109,3 +109,6 @@ nypost.com##.single__inline-module:has(> .inline-module--more)
 
 ! time.udn.com: in-article "【推薦閱讀】" box. It has no class, only an inline dotted border, so anchor on that style plus the label text.
 time.udn.com##div[style*="dotted"]:has-text(推薦閱讀)
+
+! pcmag.com: in-article "Recommended by Our Editors" box; anchored on its stable data-parent-group attribute, the wrapper includes the border lines.
+pcmag.com##div[data-parent-group="related-stories"]
