@@ -519,3 +519,7 @@ newtalk.tw##button.back-to-top
 ! Both are semantic class names (btn-floatReply, btn-back2top).
 m.eprice.com.tw##a.btn-floatReply
 m.eprice.com.tw##a.btn-back2top
+
+! hkcards.com: Google "ad blocking recovery" bar ("You are seeing this message because ad or script blocking software...").
+! The script randomises every class name, so anchor on the fixed structure: a body-level div whose child holds the "Warning icon" img.
+hkcards.com##body > div:has(> div > img[alt="Warning icon"])
