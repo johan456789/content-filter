@@ -165,6 +165,6 @@ xn--0vqu8au0tro7d.com##.lead-ad[data-lead-ad]
 ! under it. Anchored on the static section.app-top-ad.
 newtalk.tw##section.app-top-ad
 
-! hkcards.com: the empty ad slot under the header, which keeps a 280px blank block once the ad is blocked.
+! hkcards.com: every AdSense slot (header, between content cards, sidebar). Each keeps a 280px blank block once the ad is blocked.
 ! Anchored on the static wrapper that holds the adsbygoogle <ins> (the inner id is random-looking).
-hkcards.com##.container-xxl > .w-100.text-center:has(> div > ins.adsbygoogle)
+hkcards.com##div:has(> div > ins.adsbygoogle)
