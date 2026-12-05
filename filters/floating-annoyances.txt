@@ -523,3 +523,8 @@ m.eprice.com.tw##a.btn-back2top
 ! hkcards.com: Google "ad blocking recovery" bar ("You are seeing this message because ad or script blocking software...").
 ! The script randomises every class name, so anchor on the fixed structure: a body-level div whose child holds the "Warning icon" img.
 hkcards.com##body > div:has(> div > img[alt="Warning icon"])
+
+! gvm.com.tw: share/copy-link/bookmark/font-size icons in the sticky article header, and the in-article toolbar (same icons + 聽遠見 + 加入 Google 偏好來源).
+! Anchored on semantic class names; the header icon row has no unique class so it is matched via its article-head_icon children.
+gvm.com.tw##.article-head_iconbox
+gvm.com.tw##.article-header_box:has(> .article-head_icon)
