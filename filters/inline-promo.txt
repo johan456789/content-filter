@@ -125,3 +125,6 @@ newtalk.tw##section.app-marquee
 newtalk.tw##.news-article-body__recommend-slot
 ! udn.com: in-article election-analysis banner (CMS embed under the byline), one match
 udn.com###embed-poll-live
+! news.com.au: "Get the app" install banner under the nav (wrapper id is random) and BeyondWords "Listen to this article" player
+news.com.au##[data-campaign-indie="banner-app-install-detect"]
+news.com.au##.beyondwords
