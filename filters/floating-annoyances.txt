@@ -528,3 +528,4 @@ hkcards.com##body > div:has(> div > img[alt="Warning icon"])
 ! Anchored on semantic class names; the header icon row has no unique class so it is matched via its article-head_icon children.
 gvm.com.tw##.article-head_iconbox
 gvm.com.tw##.article-header_box:has(> .article-head_icon)
+gq.com.tw##[class*="ContentHeaderNativeShareButton-"]
