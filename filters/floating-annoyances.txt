@@ -462,6 +462,11 @@ news.ltn.com.tw##.softPush_notification
 ! on `.scorll-top` in style-new.css; `div.scorll-top` wins on specificity.
 rti.org.tw##div.scorll-top
 
+! RTi (中央廣播電臺) mobile: the red category nav (總覽 / #輝達NVIDIA / 財經 / 國際 ...) pinned
+! inside the fixed header, eating 47px of screen. Static .menuTwo class, scoped to the
+! mobile .rwdMenu header.
+rti.org.tw##.rwdMenu .menuTwo
+
 ! FTV www.ftvnews.com.tw — floating AI-anchor widget at right edge (min-xuan
 ! photo + "為你推薦" recommendation bubble + X close). Anchored on the fixed
 ! wrapper's static Tailwind positional class via attribute-contains, so child

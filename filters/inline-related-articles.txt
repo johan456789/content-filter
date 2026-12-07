@@ -112,3 +112,7 @@ time.udn.com##div[style*="dotted"]:has-text(推薦閱讀)
 
 ! pcmag.com: in-article "Recommended by Our Editors" box; anchored on its stable data-parent-group attribute, the wrapper includes the border lines.
 pcmag.com##div[data-parent-group="related-stories"]
+
+! RTi (中央廣播電臺) news pages: the hashtag pill cloud (a.keyword links to keyword search)
+! above the headline. The wrapper div has no class, so hide it via its static a.keyword children.
+rti.org.tw##.newsDetails .wrap > div:has(> a.keyword)
