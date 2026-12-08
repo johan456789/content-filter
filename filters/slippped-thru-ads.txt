@@ -168,3 +168,10 @@ newtalk.tw##section.app-top-ad
 ! hkcards.com: every AdSense slot (header, between content cards, sidebar). Each keeps a 280px blank block once the ad is blocked.
 ! Anchored on the static wrapper that holds the adsbygoogle <ins> (the inner id is random-looking).
 hkcards.com##div:has(> div > ins.adsbygoogle)
+
+! hk01.com article pages (mobile): empty gray ad placeholders (320-450px) above the article and
+! between paragraphs. Anchored on the static min-h-[var(--ad-placeholder-default-height)] class.
+! The top one also carries pt-navBarMobile (it pads content below the fixed nav), so it is
+! collapsed rather than hidden; hiding it slides the breadcrumb and title under the nav.
+hk01.com##div[class*="min-h-[var(--ad-placeholder-default-height)]"]:not([class*="pt-navBarMobile"])
+hk01.com##div[class*="min-h-[var(--ad-placeholder-default-height)]"][class*="pt-navBarMobile"]:style(min-height: 0 !important; background: none !important;)
