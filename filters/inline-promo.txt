@@ -128,3 +128,8 @@ udn.com###embed-poll-live
 ! news.com.au: "Get the app" install banner under the nav (wrapper id is random) and BeyondWords "Listen to this article" player
 news.com.au##[data-campaign-indie="banner-app-install-detect"]
 news.com.au##.beyondwords
+
+! edh.tw (早安健康) article pages: the in-body "免費加入「早安健康LINE」" text-ad box, repeated
+! once per article (infinite scroll). It is a bordered div.my-6 wrapping a carousel region (the
+! CMS "textAds" block); the page's image carousels sit elsewhere and are not matched.
+edh.tw##div.my-6:has(> div > div[role="region"][aria-roledescription="carousel"])
