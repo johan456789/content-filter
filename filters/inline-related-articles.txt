@@ -116,3 +116,8 @@ pcmag.com##div[data-parent-group="related-stories"]
 ! RTi (中央廣播電臺) news pages: the hashtag pill cloud (a.keyword links to keyword search)
 ! above the headline. The wrapper div has no class, so hide it via its static a.keyword children.
 rti.org.tw##.newsDetails .wrap > div:has(> a.keyword)
+
+! mirrormedia.mg story pages: the in-body "延伸閱讀" related-story card. The wrapper has only
+! Tailwind classes; its link carries a static data-story-list="referral_contents" (the bottom
+! list uses "referral_bottom" and is not matched).
+mirrormedia.mg##div:has(> a[data-story-list="referral_contents"])
