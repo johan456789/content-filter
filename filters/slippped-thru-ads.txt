@@ -175,3 +175,7 @@ hkcards.com##div:has(> div > ins.adsbygoogle)
 ! collapsed rather than hidden; hiding it slides the breadcrumb and title under the nav.
 hk01.com##div[class*="min-h-[var(--ad-placeholder-default-height)]"]:not([class*="pt-navBarMobile"])
 hk01.com##div[class*="min-h-[var(--ad-placeholder-default-height)]"][class*="pt-navBarMobile"]:style(min-height: 0 !important; background: none !important;)
+
+! today.line.me article pages (mobile): the mid-article "廣告（請繼續閱讀本文）" ad block, which stays
+! as a black band with the label when Brave blocks the ad. Anchored on the static midAd-title label's wrapper.
+today.line.me##div:has(> div > span.midAd-title)
