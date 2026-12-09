@@ -534,3 +534,7 @@ hkcards.com##body > div:has(> div > img[alt="Warning icon"])
 gvm.com.tw##.article-head_iconbox
 gvm.com.tw##.article-header_box:has(> .article-head_icon)
 gq.com.tw##[class*="ContentHeaderNativeShareButton-"]
+
+! tw.news.yahoo.com article pages (mobile): the "打開App" pill in the header, left of the search icon.
+! Anchored on the link's static data-test-locator="app-promo".
+tw.news.yahoo.com##a[data-test-locator="app-promo"]
