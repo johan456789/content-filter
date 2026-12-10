@@ -133,3 +133,9 @@ news.com.au##.beyondwords
 ! once per article (infinite scroll). It is a bordered div.my-6 wrapping a carousel region (the
 ! CMS "textAds" block); the page's image carousels sit elsewhere and are not matched.
 edh.tw##div.my-6:has(> div > div[role="region"][aria-roledescription="carousel"])
+
+! makeuseof.com: the "Add on Google" pill (header, plus the copy in the side menu) and the
+! "Support independent journalism and get MakeUseOf in your feeds" box under the article hero
+! (desktop and mobile variants). Both anchored on static classes from the served HTML.
+makeuseof.com##a.header-google-badge
+makeuseof.com##.w-google-addus-btn--article-header-variants
