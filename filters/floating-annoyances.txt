@@ -538,3 +538,9 @@ gq.com.tw##[class*="ContentHeaderNativeShareButton-"]
 ! tw.news.yahoo.com article pages (mobile): the "打開App" pill in the header, left of the search icon.
 ! Anchored on the link's static data-test-locator="app-promo".
 tw.news.yahoo.com##a[data-test-locator="app-promo"]
+
+! technews.tw mobile article template: the share-button row (LINE etc., above the hero image and
+! at the article end) and the fixed "Top" arrow. The older .inside-* / #scrollup rules above
+! only cover the desktop template.
+technews.tw##ul.post-meta:has(> li.social-links)
+technews.tw##a.cd-top
