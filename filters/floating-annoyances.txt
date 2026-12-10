@@ -548,3 +548,7 @@ technews.tw##a.cd-top
 ! socket.dev blog articles: the "Back" pill above the category tags. The row is shrunk to a 16px
 ! spacer instead of hidden, so the tags do not butt against the header.
 socket.dev##div:has(> a[aria-label="Back to all posts"]):style(height: 16px !important; visibility: hidden !important;)
+
+! blog.github.com article header: the "Share:" row (X / LinkedIn / Facebook). The class is a hashed
+! CSS module name, so anchor on the X link aria-label.
+blog.github.com##ul:has(> li > a[aria-label="Share on X"])
