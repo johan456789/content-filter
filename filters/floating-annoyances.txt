@@ -544,3 +544,7 @@ tw.news.yahoo.com##a[data-test-locator="app-promo"]
 ! only cover the desktop template.
 technews.tw##ul.post-meta:has(> li.social-links)
 technews.tw##a.cd-top
+
+! socket.dev blog articles: the "Back" pill above the category tags. The row is shrunk to a 16px
+! spacer instead of hidden, so the tags do not butt against the header.
+socket.dev##div:has(> a[aria-label="Back to all posts"]):style(height: 16px !important; visibility: hidden !important;)
