@@ -139,3 +139,8 @@ edh.tw##div.my-6:has(> div > div[role="region"][aria-roledescription="carousel"]
 ! (desktop and mobile variants). Both anchored on static classes from the served HTML.
 makeuseof.com##a.header-google-badge
 makeuseof.com##.w-google-addus-btn--article-header-variants
+
+! news.tvbs.com.tw articles: VIVE Roundtable promos (pill under the lead image, and the
+! mid-article debate slider iframe card).
+news.tvbs.com.tw##div[data-roundtable-promo]
+news.tvbs.com.tw##div[data-roundtable-embed]

@@ -552,3 +552,9 @@ socket.dev##div:has(> a[aria-label="Back to all posts"]):style(height: 16px !imp
 ! blog.github.com article header: the "Share:" row (X / LinkedIn / Facebook). The class is a hashed
 ! CSS module name, so anchor on the X link aria-label.
 blog.github.com##ul:has(> li > a[aria-label="Share on X"])
+
+! news.tvbs.com.tw article pages (mobile): the header font-size and LINE share icons, and the
+! floating campaign bubble bottom-right (Cora platform; content rotates, attribute is stable).
+news.tvbs.com.tw##div[data-cora-campaign-id]
+news.tvbs.com.tw##nav[aria-label="main navigation icons"] li:has(button[aria-label*="font size"])
+news.tvbs.com.tw##nav[aria-label="main navigation icons"] li:has(> a[href*="social-plugins.line.me"])
