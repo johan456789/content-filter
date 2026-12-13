@@ -562,3 +562,9 @@ blog.github.com##ul:has(> li > a[aria-label="Share on X"])
 news.tvbs.com.tw##div[data-cora-campaign-id]
 news.tvbs.com.tw##nav[aria-label="main navigation icons"] li:has(button[aria-label*="font size"])
 news.tvbs.com.tw##nav[aria-label="main navigation icons"] li:has(> a[href*="social-plugins.line.me"])
+
+! fltc.fltc.ntu.edu.tw (NTU FLTC): floating round "TOP" back-to-top button bottom-right,
+! shown on scroll. `.topBtn` is a static class in the served HTML (one match on desktop
+! and mobile); common.js only toggles its inline `bottom:` position, so plain
+! display:none holds while scrolling.
+fltc.fltc.ntu.edu.tw##.topBtn
