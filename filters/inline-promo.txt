@@ -144,3 +144,7 @@ makeuseof.com##.w-google-addus-btn--article-header-variants
 ! mid-article debate slider iframe card).
 news.tvbs.com.tw##div[data-roundtable-promo]
 news.tvbs.com.tw##div[data-roundtable-embed]
+
+! fastcompany.com articles: the in-article newsletter signup form (desktop and mobile). Anchored on
+! its static data-testid from the served HTML.
+fastcompany.com##section[data-testid="newsletter-subscription-form"]
