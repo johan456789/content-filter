@@ -179,3 +179,7 @@ hk01.com##div[class*="min-h-[var(--ad-placeholder-default-height)]"][class*="pt-
 ! today.line.me article pages (mobile): the mid-article "廣告（請繼續閱讀本文）" ad block, which stays
 ! as a black band with the label when Brave blocks the ad. Anchored on the static midAd-title label's wrapper.
 today.line.me##div:has(> div > span.midAd-title)
+
+! developer.mozilla.org: the ad card in the sidebar (under the table of contents on mobile). The custom
+! element is in the raw HTML and filled at runtime, so hide the element itself.
+developer.mozilla.org##mdn-placement-sidebar
