@@ -183,3 +183,10 @@ today.line.me##div:has(> div > span.midAd-title)
 ! developer.mozilla.org: the ad card in the sidebar (under the table of contents on mobile). The custom
 ! element is in the raw HTML and filled at runtime, so hide the element itself.
 developer.mozilla.org##mdn-placement-sidebar
+
+! tw.carousell.com search: Brave blocks the ads but leaves their slots (label, reserved space, skeleton cards); anchored on the ad slot ids / testid
+tw.carousell.com##div:has(> div > [id$="_Search_ATF-container"])
+tw.carousell.com##div:has(> div > div > div > div > [id*="_Search_RSB_"][id$="-container"])
+tw.carousell.com##div:has(> div > div > div > [id^="banner-ad-"][id$="-container"])
+tw.carousell.com##[id^="native-ad-"]
+tw.carousell.com##div:has(> div > div > [data-testid="ad-sense-container"])
