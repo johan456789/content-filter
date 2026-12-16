@@ -148,3 +148,8 @@ news.tvbs.com.tw##div[data-roundtable-embed]
 ! fastcompany.com articles: the in-article newsletter signup form (desktop and mobile). Anchored on
 ! its static data-testid from the served HTML.
 fastcompany.com##section[data-testid="newsletter-subscription-form"]
+
+! xda-developers.com: the "Add on Google" header pill (plus the side-menu copy) and the
+! "Get more XDA stories in your Google feed" box. Same template and classes as makeuseof.com.
+xda-developers.com##a.header-google-badge
+xda-developers.com##.w-google-addus-btn--article-header-variants
