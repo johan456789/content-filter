@@ -153,3 +153,7 @@ fastcompany.com##section[data-testid="newsletter-subscription-form"]
 ! "Get more XDA stories in your Google feed" box. Same template and classes as makeuseof.com.
 xda-developers.com##a.header-google-badge
 xda-developers.com##.w-google-addus-btn--article-header-variants
+
+! telegraph.co.uk article header: "Add us as preferred source" pill and the share button beside it
+telegraph.co.uk##[data-test="source-cta-wrapper"]
+telegraph.co.uk##.tpl-action__below-header > [data-js="share-modal"]:has(> [data-test="toggle-social-share-list"])
