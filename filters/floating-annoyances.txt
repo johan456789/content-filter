@@ -568,3 +568,6 @@ news.tvbs.com.tw##nav[aria-label="main navigation icons"] li:has(> a[href*="soci
 ! and mobile); common.js only toggles its inline `bottom:` position, so plain
 ! display:none holds while scrolling.
 fltc.fltc.ntu.edu.tw##.topBtn
+
+! rime.im floating back-to-top button, shown by JS after scrolling
+rime.im###gotop
