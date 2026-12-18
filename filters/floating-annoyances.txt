@@ -571,3 +571,6 @@ fltc.fltc.ntu.edu.tw##.topBtn
 
 ! rime.im floating back-to-top button, shown by JS after scrolling
 rime.im###gotop
+
+! books.com.tw mobile floating back-to-top button, shown by JS after scrolling
+books.com.tw##.m_tool.mt_001
