@@ -574,3 +574,6 @@ rime.im###gotop
 
 ! books.com.tw mobile floating back-to-top button, shown by JS after scrolling
 books.com.tw##.m_tool.mt_001
+
+! cht.com.tw floating 返回頂部 (back-to-top) tab, shown by JS after scrolling
+cht.com.tw##.goTop
