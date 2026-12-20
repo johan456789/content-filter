@@ -157,3 +157,6 @@ xda-developers.com##.w-google-addus-btn--article-header-variants
 ! telegraph.co.uk article header: "Add us as preferred source" pill and the share button beside it
 telegraph.co.uk##[data-test="source-cta-wrapper"]
 telegraph.co.uk##.tpl-action__below-header > [data-js="share-modal"]:has(> [data-test="toggle-social-share-list"])
+
+! tw.news.yahoo.com article: "升級到 Yahoo App / 切換App" promo box below the article body
+tw.news.yahoo.com###promote-banner
