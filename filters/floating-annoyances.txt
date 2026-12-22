@@ -577,3 +577,7 @@ books.com.tw##.m_tool.mt_001
 
 ! cht.com.tw floating 返回頂部 (back-to-top) tab, shown by JS after scrolling
 cht.com.tw##.goTop
+
+! sports.ltn.com.tw article header row (font-size, 留言, share, 加入Google首選; keep the timestamp) and the fixed TOP button
+sports.ltn.com.tw##.whitecon.article > .function > :not(.time)
+sports.ltn.com.tw###top
