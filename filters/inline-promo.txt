@@ -160,3 +160,6 @@ telegraph.co.uk##.tpl-action__below-header > [data-js="share-modal"]:has(> [data
 
 ! tw.news.yahoo.com article: "升級到 Yahoo App / 切換App" promo box below the article body
 tw.news.yahoo.com###promote-banner
+
+! androidauthority.com "Get more Android Authority in Google / Add to favorites" box under the hero image
+androidauthority.com##div:has(> p + a[href*="andauth.co/AAGoogle"])
