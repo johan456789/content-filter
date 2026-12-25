@@ -1,0 +1,548 @@
+#!/usr/bin/env bun
+// Backtest TypeSafe's Jev classifier as an automatic check on candidate rules.
+// Measurement only. Usage and method: scripts/jev-backtest.md
+
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { chromium } from "playwright";
+
+const { values: opt } = parseArgs({
+  options: {
+    dataset: { type: "string", default: "dataset" },
+    out: { type: "string", default: "tmp/jev-backtest" },
+    "env-file": { type: "string" },
+    model: { type: "string", default: "jev-1.16.0" },
+    questions: { type: "string", default: "v4" },
+    side: { type: "string", default: "all" }, // all | tune | held
+    only: { type: "string" }, // comma-separated item ids (substring match)
+    repeats: { type: "string", default: "0" }, // extra repeats on a fixed sample
+    offline: { type: "boolean", default: false },
+  },
+});
+
+const ENDPOINT = "https://api.typesafe.ai/v1/systemone";
+const PRICE_PER_MTOK = 0.042; // standard rate; see scripts/jev-backtest.md
+const PREP_VERSION = "p1";
+// No annotated screenshot (toms and npr have a saved HTML page instead).
+const NO_ANNOTATION = [
+  "1794411438-tvbs-share-promo",
+  "1794474316-toms-member-popup",
+  "1794474597-npr-newsletter",
+  "1796120104-nypost-explore-video",
+  "1797424230-carousell-search-ad-slots",
+];
+// Rejections that were not about what the candidate did to the page.
+const NOT_ON_MERIT = ["1793509370-atlantic-gift-banner/rejected-1", "1796506778-hkcards-mid-ad/rejected-1"];
+// Rejected for fragile selectors, which screenshots cannot show.
+const FRAGILE = ["1792365829-udn-blank/rejected-1", "1793892155-fam-banner/rejected-1"];
+
+// A question set builds one request's questions from the number of pairs and of
+// circled screenshots. Ids are not sent to the model. `group` names the check;
+// `yesIsBad` says which answer means a problem. An item's badness is its worst.
+const CONTEXT =
+  "`circled_screenshots` come from the user's own device, with hand-drawn loops around page elements the user wants hidden. " +
+  "`pairs` show the same page before and after hiding elements, often cropped and at another screen size. Grey bars at an image edge are padding. ";
+
+const noul = (group, instructions, yesIsBad, criteria) => ({ group, instructions, yesIsBad, criteria });
+
+const QUESTION_SETS = {
+  v1: () => ({
+    visible: noul("visible", "Is every element that is circled in `circled_screenshots` visible in at least one `before` screenshot of `pairs`?", false),
+    gone: noul("gone", "Is every element that is circled in `circled_screenshots` absent from all `after` screenshots of `pairs`?", false),
+    collateral: noul("collateral", "Comparing each `before` with its `after` in `pairs`, did any content that is not circled in `circled_screenshots` disappear?", true),
+    broken: noul("broken", "Does any `after` screenshot in `pairs` show a broken page, such as a large blank gap, an empty box, or an overlay covering the content?", true),
+  }),
+  v2: () => ({
+    visible: noul("visible", CONTEXT + "Do the `before` screenshots show every element that has a loop around it?", false, {
+      true: "Each looped element can be found in some `before` screenshot.",
+      false: "At least one looped element is not shown in any `before` screenshot.",
+    }),
+    leftover: noul("leftover", CONTEXT + "Is any looped element still visible in an `after` screenshot?", true, {
+      true: "A looped element, or part of it, can still be seen in an `after` screenshot.",
+      false: "None of the looped elements appears in any `after` screenshot.",
+    }),
+    collateral: noul("collateral", CONTEXT + "Was article text, a headline, a date or site navigation removed between a `before` and its `after`?", true),
+    broken: noul("broken", CONTEXT + "Does an `after` screenshot have a popup or overlay that covers the page content?", true),
+  }),
+  v3: (pairs, circled) => {
+    const out = {};
+    for (let i = 0; i < pairs; i++) {
+      const before = `\`pairs[${i}].before\``;
+      const after = `\`pairs[${i}].after\``;
+      out[`changed${i}`] = noul("changed", `${CONTEXT}Is something that is visible in ${before} missing from ${after}?`, false);
+      out[`target${i}`] = noul("target", `${CONTEXT}Is the element that ${before} shows and ${after} does not show one of the looped elements?`, false);
+    }
+    for (let j = 0; j < circled; j++) {
+      out[`gone${j}`] = noul("gone", `${CONTEXT}Is everything looped in \`circled_screenshots[${j}]\` missing from all \`after\` screenshots?`, false);
+    }
+    out.leftover = noul("leftover", CONTEXT + "Is any looped element still visible in an `after` screenshot?", true);
+    return out;
+  },
+  // v3 plus v2's overlay check.
+  v4: (pairs, circled) => ({ ...QUESTION_SETS.v3(pairs, circled), broken: QUESTION_SETS.v2().broken }),
+};
+
+const sha = (x) => createHash("sha256").update(x).digest("hex");
+const datasetDir = resolve(opt.dataset);
+const outDir = resolve(opt.out);
+for (const d of ["images", "cache"]) mkdirSync(join(outDir, d), { recursive: true });
+
+// ---------- items ----------
+
+function readItem(dir) {
+  const files = readdirSync(dir).sort();
+  const annotations = files.filter((f) => /^input-annotation-.*\.(png|jpe?g|webp)$/i.test(f));
+  const pairs = new Map();
+  for (const f of files) {
+    const m = f.match(/^output-(\d+)-(before|after)-(.*)\.(png|jpe?g)$/i);
+    if (!m) continue;
+    // before is the odd number, after the following even one
+    const key = Math.ceil(Number(m[1]) / 2);
+    const pair = pairs.get(key) ?? { name: m[3] };
+    pair[m[2]] = join(dir, f);
+    pairs.set(key, pair);
+  }
+  const sorted = [...pairs.entries()].sort((a, b) => a[0] - b[0]).map((e) => e[1]);
+  for (const p of sorted) if (!p.before || !p.after) throw new Error(`incomplete pair in ${dir}`);
+  return { annotations: annotations.map((f) => join(dir, f)), pairs: sorted };
+}
+
+// The session list is frozen on first run so that later additions to the
+// dataset do not change the numbers.
+function sessionList() {
+  const manifest = join(outDir, "manifest.json");
+  if (existsSync(manifest)) return JSON.parse(readFileSync(manifest, "utf8"));
+  const sessions = readdirSync(datasetDir, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort();
+  writeFileSync(manifest, JSON.stringify(sessions, null, 1));
+  return sessions;
+}
+
+function loadReal() {
+  const items = [];
+  for (const session of sessionList()) {
+    if (NO_ANNOTATION.includes(session)) continue;
+    const root = join(datasetDir, session);
+    const rootItem = readItem(root);
+    items.push({ id: session, session, kind: "approved", ...rootItem });
+    for (const r of readdirSync(root).filter((f) => f.startsWith("rejected-")).sort()) {
+      const id = `${session}/${r}`;
+      if (NOT_ON_MERIT.includes(id)) continue;
+      items.push({
+        id,
+        session,
+        kind: FRAGILE.includes(id) ? "fragile" : "rejected",
+        annotations: rootItem.annotations,
+        pairs: readItem(join(root, r)).pairs,
+      });
+    }
+  }
+  for (const i of items) {
+    if (!i.annotations.length || !i.pairs.length) throw new Error(`${i.id}: missing annotation or pair`);
+  }
+  return items;
+}
+
+// Split by session, stratified on whether the session has a real rejection.
+function splitSessions(items) {
+  const rejected = new Set(items.filter((i) => i.kind === "rejected").map((i) => i.session));
+  const all = [...new Set(items.map((i) => i.session))];
+  const side = new Map();
+  for (const group of [all.filter((s) => rejected.has(s)), all.filter((s) => !rejected.has(s))]) {
+    group.sort((a, b) => sha(a).localeCompare(sha(b)));
+    const nTune = Math.round(group.length * 0.6);
+    group.forEach((s, i) => side.set(s, i < nTune ? "tune" : "held"));
+  }
+  return side;
+}
+
+// Pair names with the viewport words removed, to tell elements apart.
+const elementName = (name) => name.toLowerCase().replace(/(desktop|mobile)/g, "").replace(/[-_]+/g, "-").replace(/^-|-$/g, "");
+
+function synthesize(approved) {
+  const out = [];
+  const ordered = [...approved].sort((a, b) => sha(a.id).localeCompare(sha(b.id)));
+  ordered.forEach((item, n) => {
+    const make = (type, pairs) => out.push({ ...item, id: `${item.id}#${type}`, kind: type, pairs });
+    // Nothing hidden at all.
+    make("syn-unchanged", item.pairs.map((p) => ({ ...p, after: p.before })));
+    // One of several pairs still shows the page as before.
+    if (item.pairs.length > 1) {
+      const k = parseInt(sha(item.id).slice(0, 6), 16) % item.pairs.length;
+      make("syn-one-unchanged", item.pairs.map((p, i) => (i === k ? { ...p, after: p.before } : p)));
+      // One element's pair is missing. Only where the pairs name different elements.
+      if (new Set(item.pairs.map((p) => elementName(p.name))).size === item.pairs.length) {
+        make("syn-missing-pair", item.pairs.filter((_, i) => i !== k));
+      }
+    }
+    // Screenshots of a different page.
+    make("syn-other-page", ordered[(n + 1) % ordered.length].pairs);
+  });
+  return out;
+}
+
+// ---------- images ----------
+
+let browser, page;
+const prepared = new Map();
+
+// Fit a copy inside Jev's limits (each side 280..1568): downscale, pad with
+// grey, and cut very tall shots into tiles. Depends only on the source pixels.
+async function prepare(path) {
+  const bytes = readFileSync(path);
+  const key = `${PREP_VERSION}-${sha(bytes).slice(0, 24)}`;
+  if (prepared.has(key)) return prepared.get(key);
+  const index = join(outDir, "images", `${key}.json`);
+  let tiles;
+  if (existsSync(index)) {
+    tiles = JSON.parse(readFileSync(index, "utf8"));
+  } else {
+    if (!browser) {
+      browser = await chromium.launch();
+      page = await browser.newPage();
+    }
+    const mime = bytes[0] === 0x89 ? "image/png" : bytes[0] === 0xff ? "image/jpeg" : "image/webp";
+    const encoded = await page.evaluate(async (src) => {
+      const img = await createImageBitmap(await (await fetch(src)).blob());
+      const { width: w, height: h } = img;
+      const tall = h > 1568 && h / w > 2.6;
+      const chunk = tall ? Math.max(1568, Math.round(w * 2.24)) : h;
+      const out = [];
+      for (let y = 0; y < h; y += chunk) {
+        const sh = Math.min(chunk, h - y);
+        const scale = Math.min(1, 1568 / w, 1568 / sh);
+        const dw = Math.round(w * scale);
+        const dh = Math.round(sh * scale);
+        const canvas = new OffscreenCanvas(Math.max(280, dw), Math.max(280, dh));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#808080";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, y, w, sh, 0, 0, dw, dh);
+        const buf = new Uint8Array(await (await canvas.convertToBlob({ type: "image/png" })).arrayBuffer());
+        let bin = "";
+        for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+        out.push(btoa(bin));
+      }
+      return out;
+    }, `data:${mime};base64,${bytes.toString("base64")}`);
+    tiles = encoded.map((b64, i) => {
+      const name = `${key}-${i}.png`;
+      writeFileSync(join(outDir, "images", name), Buffer.from(b64, "base64"));
+      return name;
+    });
+    writeFileSync(index, JSON.stringify(tiles));
+  }
+  prepared.set(key, tiles);
+  return tiles;
+}
+
+// ---------- requests ----------
+
+// Only image pixels and fixed wording are sent: no notes, labels or names.
+async function buildBody(item, questions) {
+  const assets = {};
+  const add = async (tag, path) => {
+    const tiles = await prepare(path);
+    return tiles.map((name, t) => {
+      const ref = tiles.length > 1 ? `<<${tag}.${t + 1}>>` : `<<${tag}>>`;
+      assets[ref] = { type: "image", format: "png", data_base64: readFileSync(join(outDir, "images", name)).toString("base64") };
+      return ref;
+    });
+  };
+  const one = (refs) => (refs.length === 1 ? refs[0] : refs);
+  const state = { circled_screenshots: [], pairs: [] };
+  for (const [i, path] of item.annotations.entries()) state.circled_screenshots.push(one(await add(`c${i + 1}`, path)));
+  for (const [i, pair] of item.pairs.entries()) {
+    state.pairs.push({ before: one(await add(`b${i + 1}`, pair.before)), after: one(await add(`a${i + 1}`, pair.after)) });
+  }
+  const asked = questions(item.pairs.length, item.annotations.length);
+  const body = {
+    model: opt.model,
+    state,
+    questions: Object.fromEntries(
+      Object.entries(asked).map(([k, v]) => [k, { type: "noul", instructions: v.instructions, criteria: v.criteria }]),
+    ),
+    assets,
+  };
+  return { body, asked };
+}
+
+let apiKey;
+function loadKey() {
+  if (apiKey) return apiKey;
+  apiKey = process.env.TYPESAFE_API_KEY;
+  if (!apiKey && opt["env-file"]) {
+    const m = readFileSync(opt["env-file"], "utf8").match(/^\s*TYPESAFE_API_KEY\s*=\s*["']?([^"'\s#]+)/m);
+    apiKey = m?.[1];
+  }
+  if (!apiKey) throw new Error("set TYPESAFE_API_KEY or pass --env-file");
+  return apiKey;
+}
+
+// Returns the raw API answer, from the cache when this exact request was made
+// before. Items with identical requests share one call, so a replay agrees.
+const inFlight = new Map();
+
+function ask(body, repeat) {
+  const text = JSON.stringify(body);
+  const file = join(outDir, "cache", `${sha(text)}-${repeat}.json`);
+  if (!inFlight.has(file)) inFlight.set(file, call(text, file));
+  return inFlight.get(file);
+}
+
+async function call(text, file) {
+  if (existsSync(file)) return JSON.parse(readFileSync(file, "utf8"));
+  if (opt.offline) throw new Error("not in cache (--offline)");
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${loadKey()}`,
+        "Content-Type": "application/json",
+        "TypeSafe-Danger-Zone-Images": "true",
+      },
+      body: text,
+    });
+    if ((res.status === 429 || res.status >= 500) && attempt < 6) {
+      const wait = Number(res.headers.get("retry-after")) || 2 ** attempt;
+      await new Promise((r) => setTimeout(r, wait * 1000));
+      continue;
+    }
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const error = { error: res.status, detail: payload.detail };
+      // A request over the context limit fails every time, so keep that answer.
+      if (res.status === 400) writeFileSync(file, JSON.stringify(error));
+      return error;
+    }
+    writeFileSync(`${file}.tmp`, JSON.stringify(payload));
+    renameSync(`${file}.tmp`, file);
+    return payload;
+  }
+}
+
+async function score(item, questions, repeat = 0) {
+  const { body, asked } = await buildBody(item, questions);
+  const res = await ask(body, repeat);
+  if (res.error) return { error: `${res.error} ${JSON.stringify(res.detail)}` };
+  const parts = {};
+  for (const [id, { group, yesIsBad }] of Object.entries(asked)) {
+    const p = res.answers[id].noul;
+    parts[group] = Math.max(parts[group] ?? 0, yesIsBad ? p : 1 - p);
+  }
+  return { parts, bad: Math.max(...Object.values(parts)), tokens: res.usage.input_tokens, model: res.model };
+}
+
+async function pool(list, size, fn) {
+  const results = new Array(list.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: size }, async () => {
+      while (next < list.length) {
+        const i = next++;
+        results[i] = await fn(list[i]);
+      }
+    }),
+  );
+  return results;
+}
+
+// ---------- decisions ----------
+
+const EPS = 1e-6;
+const decide = (r, lo, hi) => (r.error ? "ask" : r.bad < lo ? "pass" : r.bad > hi ? "reject" : "ask");
+// Which bad examples the pass cutoff must catch. syn-missing-pair labels are
+// noisier (a remaining pair may already show the element), so it is left out.
+const MUST_CATCH = new Set(["rejected", "syn-unchanged", "syn-one-unchanged", "syn-other-page"]);
+
+// Catch first: pass only below the lowest-scoring bad example. Reject only the
+// top twentieth of approved ones, so a good rule is seldom turned away.
+const REJECT_QUANTILE = 0.95;
+
+function chooseCutoffs(rows) {
+  const scored = rows.filter((r) => !r.error);
+  const bad = scored.filter((r) => MUST_CATCH.has(r.kind)).map((r) => r.bad);
+  const good = scored.filter((r) => r.kind === "approved").map((r) => r.bad).sort((a, b) => a - b);
+  const lo = bad.length ? Math.min(...bad) : 0;
+  const hi = good.length ? good[Math.floor(REJECT_QUANTILE * (good.length - 1))] : 1;
+  return { lo, hi: Math.max(hi, lo) };
+}
+
+const KINDS = ["approved", "rejected", "fragile", "syn-unchanged", "syn-one-unchanged", "syn-missing-pair", "syn-other-page"];
+
+function table(rows, decisionOf) {
+  const lines = ["| items | n | pass | ask | reject |", "|---|---|---|---|---|"];
+  for (const kind of KINDS) {
+    const of = rows.filter((r) => r.kind === kind);
+    if (!of.length) continue;
+    const c = { pass: 0, ask: 0, reject: 0 };
+    for (const r of of) c[decisionOf(r)]++;
+    lines.push(`| ${kind} | ${of.length} | ${c.pass} | ${c.ask} | ${c.reject} |`);
+  }
+  return lines.join("\n");
+}
+
+function passedList(rows, decisionOf) {
+  const passed = rows.filter((r) => ["rejected", "fragile"].includes(r.kind) && decisionOf(r) === "pass");
+  if (!passed.length) return "Real rejections passed: none";
+  return ["Real rejections passed:", ...passed.map((r) => `- ${r.id} (${fmtParts(r)})`)].join("\n");
+}
+
+const fmtParts = (r) => (r.error ? r.error : Object.entries(r.parts).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(", "));
+const fmt = (x) => x.toFixed(3);
+
+function report(rows, repeatRows) {
+  const out = [`# Jev backtest (${opt.model}, questions ${opt.questions})`];
+  const ok = rows.filter((r) => !r.error);
+  const tune = rows.filter((r) => r.side === "tune");
+  const held = rows.filter((r) => r.side === "held");
+
+  out.push("", "## Score per item kind (badness = worst check, 0 good, 1 bad)", "");
+  out.push("| items | n | min | median | max |", "|---|---|---|---|---|");
+  for (const kind of KINDS) {
+    const s = ok.filter((r) => r.kind === kind).map((r) => r.bad).sort((a, b) => a - b);
+    if (s.length) out.push(`| ${kind} | ${s.length} | ${fmt(s[0])} | ${fmt(s[Math.floor(s.length / 2)])} | ${fmt(s.at(-1))} |`);
+  }
+
+  out.push("", "## Area under ROC against approved (0.5 = coin toss)", "");
+  const groups = Object.keys(ok[0].parts);
+  out.push(`| items | badness | ${groups.join(" | ")} |`, `|---|---|${groups.map(() => "---|").join("")}`);
+  const good = ok.filter((r) => r.kind === "approved");
+  const auc = (bads, f) => {
+    let s = 0;
+    for (const b of bads) for (const g of good) s += f(b) > f(g) ? 1 : f(b) === f(g) ? 0.5 : 0;
+    return (s / (bads.length * good.length)).toFixed(2);
+  };
+  for (const kind of KINDS.slice(1)) {
+    const bads = ok.filter((r) => r.kind === kind);
+    if (!bads.length || !good.length) continue;
+    const per = groups.map((k) => auc(bads, (r) => r.parts[k]));
+    out.push(`| ${kind} | ${auc(bads, (r) => r.bad)} | ${per.join(" | ")} |`);
+  }
+
+  if (tune.length && held.length) {
+    const { lo, hi } = chooseCutoffs(tune);
+    const d = (r) => decide(r, lo, hi);
+    out.push("", "## Held-out sessions", "", `Cutoffs chosen on tuning sessions: pass if badness < ${fmt(lo)}, reject if > ${fmt(hi)}.`, "");
+    out.push(table(held, d), "", passedList(held, d));
+
+    // Leave one session out: cutoffs never come from the session they judge.
+    const decisions = new Map();
+    for (const s of new Set(rows.map((r) => r.session))) {
+      const c = chooseCutoffs(rows.filter((r) => r.session !== s));
+      for (const r of rows.filter((r) => r.session === s)) decisions.set(r.id, decide(r, c.lo, c.hi));
+    }
+    const cv = (r) => decisions.get(r.id);
+    out.push("", "## Cross-validated over all sessions", "", table(rows, cv), "", passedList(rows, cv));
+  }
+
+  out.push("", "## Trade-off over all items (pass if below the cutoff, otherwise not passed)", "");
+  out.push("| cutoff | real rejections passed | synthetic bad passed | approved passed |", "|---|---|---|---|");
+  const count = (f, c) => {
+    const of = ok.filter(f);
+    return `${of.filter((r) => r.bad < c).length}/${of.length}`;
+  };
+  for (const c of [0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95]) {
+    out.push(`| ${c} | ${count((r) => r.kind === "rejected", c)} | ${count((r) => r.kind.startsWith("syn-"), c)} | ${count((r) => r.kind === "approved", c)} |`);
+  }
+  out.push("", "| reject above | real rejections rejected | synthetic bad rejected | approved rejected |", "|---|---|---|---|");
+  const above = (f, c) => {
+    const of = ok.filter(f);
+    return `${of.filter((r) => r.bad > c).length}/${of.length}`;
+  };
+  for (const c of [0.5, 0.7, 0.8, 0.9, 0.95, 0.98]) {
+    out.push(`| ${c} | ${above((r) => r.kind === "rejected", c)} | ${above((r) => r.kind.startsWith("syn-"), c)} | ${above((r) => r.kind === "approved", c)} |`);
+  }
+
+  out.push("", "## Tokens and cost", "");
+  const real = ok.filter((r) => !r.kind.startsWith("syn-"));
+  const tokens = real.map((r) => r.tokens).sort((a, b) => a - b);
+  const mean = tokens.reduce((a, b) => a + b, 0) / tokens.length;
+  out.push(
+    `Input tokens per real candidate: min ${tokens[0]}, median ${tokens[Math.floor(tokens.length / 2)]}, mean ${Math.round(mean)}, max ${tokens.at(-1)}.`,
+    `Cost per candidate at $${PRICE_PER_MTOK}/Mtok: mean $${((mean * PRICE_PER_MTOK) / 1e6).toFixed(6)}.`,
+    `All ${ok.length} scored items: ${ok.reduce((a, r) => a + r.tokens, 0)} tokens.`,
+    `Models that answered: ${[...new Set(ok.map((r) => r.model))].join(", ")}.`,
+  );
+  const failed = rows.filter((r) => r.error);
+  if (failed.length) out.push("", "Failed requests (counted as ask):", ...failed.map((r) => `- ${r.id}: ${r.error}`));
+
+  if (repeatRows.length) {
+    const { lo, hi } = chooseCutoffs(tune.length ? tune : rows);
+    const spreads = [];
+    const flips = {};
+    for (const runs of repeatRows) {
+      const bads = runs.map((r) => r.bad);
+      spreads.push(Math.max(...bads) - Math.min(...bads));
+      const seen = [...new Set(runs.map((r) => decide(r, lo, hi)))].sort().join(" or ");
+      if (seen.includes(" or ")) flips[seen] = (flips[seen] ?? 0) + 1;
+    }
+    out.push(
+      "",
+      "## Repeating the same request",
+      "",
+      `${repeatRows.length} items, ${repeatRows[0].length} calls each. Badness range per item: mean ${fmt(spreads.reduce((a, b) => a + b, 0) / spreads.length)}, max ${fmt(Math.max(...spreads))}. Decision changed on ${Object.values(flips).reduce((a, b) => a + b, 0)} items${Object.entries(flips).map(([k, n]) => `, ${n} between ${k}`).join("")}.`,
+    );
+  }
+  return out.join("\n") + "\n";
+}
+
+// ---------- main ----------
+
+const questions = QUESTION_SETS[opt.questions];
+if (!questions) throw new Error(`unknown question set ${opt.questions}`);
+
+const realItems = loadReal();
+const side = splitSessions(realItems);
+const approved = realItems.filter((i) => i.kind === "approved");
+// Synthetic examples borrow only from sessions on their own side.
+const synthetic = ["tune", "held"].flatMap((s) => synthesize(approved.filter((i) => side.get(i.session) === s)));
+let items = [...realItems, ...synthetic].map((i) => ({ ...i, side: side.get(i.session) }));
+if (opt.side !== "all") items = items.filter((i) => i.side === opt.side);
+if (opt.only) items = items.filter((i) => opt.only.split(",").some((s) => i.id.includes(s)));
+
+// Image preparation shares one browser page, so it runs before the requests.
+for (const item of items) {
+  for (const path of item.annotations) await prepare(path);
+  for (const p of item.pairs) for (const path of [p.before, p.after]) await prepare(path);
+}
+await browser?.close();
+
+let done = 0;
+const rows = await pool(items, 4, async (item) => {
+  const r = await score(item, questions);
+  if (++done % 50 === 0) console.error(`${done}/${items.length}`);
+  return { id: item.id, session: item.session, side: item.side, kind: item.kind, ...r };
+});
+
+// Repeats: every real rejection plus the same number of approved items.
+let repeatRows = [];
+const repeats = Number(opt.repeats);
+if (repeats > 0) {
+  const byHash = (a, b) => sha(a.id).localeCompare(sha(b.id));
+  const rejected = items.filter((i) => i.kind === "rejected");
+  const sample = [...rejected, ...items.filter((i) => i.kind === "approved").sort(byHash).slice(0, rejected.length)];
+  repeatRows = (
+    await pool(sample, 4, async (item) => {
+      const runs = [];
+      for (let n = 0; n <= repeats; n++) runs.push(await score(item, questions, n));
+      return runs.map((r) => ({ id: item.id, kind: item.kind, ...r }));
+    })
+  ).filter((runs) => runs.every((r) => !r.error));
+}
+
+const tag = `${opt.questions}-${opt.side}${opt.only ? "-only" : ""}`;
+writeFileSync(join(outDir, `results-${tag}.json`), JSON.stringify(rows, null, 1));
+if (repeatRows.length) writeFileSync(join(outDir, `repeats-${tag}.json`), JSON.stringify(repeatRows, null, 1));
+if (opt.only) {
+  for (const r of rows) console.log(`${r.id} [${r.kind}] tokens ${r.tokens ?? "-"}: ${fmtParts(r)}`);
+} else {
+  const text = report(rows, repeatRows);
+  writeFileSync(join(outDir, `report-${tag}.md`), text);
+  console.log(text);
+}
