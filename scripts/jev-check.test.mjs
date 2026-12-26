@@ -100,7 +100,7 @@ test("a rejected folder uses the session's screenshot, and the summary compares 
 
 test("drops whole attachment names, spaces and all, from the instruction", () => {
   const dir = item("1000000008-attached", {
-    "prompt.txt": "https://a.com/x Attached file: Screenshot 2026-01-02 at 10.11.12.png (circled box)\nAttached file: image0\nhide it\n",
+    "prompt.txt": "https://a.com/x Attached file: Screenshot 2026-01-02 at 10.11.12.png (circled box)\nAttached file: My scan (1).avif\nAttached file: image0\nhide it\n",
   });
   expect(readMessage(dir)).toBe("(circled box) hide it");
 });
