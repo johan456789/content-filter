@@ -83,7 +83,8 @@ export function readMessage(dir) {
   if (!existsSync(file)) return "";
   return readFileSync(file, "utf8")
     .replace(/https?:\/\/\S+/g, " ")
-    .replace(/Attached file:\s*\S+/g, " ")
+    // A name may hold spaces, so it runs to its extension where it has a known one.
+    .replace(/Attached file:\s*(?:[^\n]*?\.(?:png|jpe?g|webp|gif|heic|html?|pdf|mp4)\b|\S+)/gi, " ")
     .replace(/@\w+/g, " ")
     .replace(/\s+/g, " ")
     .trim();

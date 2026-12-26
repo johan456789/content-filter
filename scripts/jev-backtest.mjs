@@ -276,7 +276,10 @@ function loadReal() {
     const root = join(datasetDir, session);
     const rootItem = readItem(root);
     const message = readMessage(root);
-    items.push({ id: session, session, kind: "approved", message, ...rootItem });
+    // A session that shipped nothing keeps its last, turned-down candidate here.
+    const label = join(root, "label.txt");
+    const denied = existsSync(label) && readFileSync(label, "utf8").trim() === "deny";
+    if (!denied) items.push({ id: session, session, kind: "approved", message, ...rootItem });
     for (const r of readdirSync(root).filter((f) => f.startsWith("rejected-")).sort()) {
       const id = `${session}/${r}`;
       if (NOT_ON_MERIT.includes(id)) continue;

@@ -34,8 +34,9 @@ request. It still needs the same `--dataset` and `--out`.
 
 ## Method
 
-- **Items.** Each session root is an approved candidate and each `rejected-N/` a
-  rejected one that shares the root's annotations. Sessions without an annotated
+- **Items.** Each session root is an approved candidate, unless its `label.txt`
+  says `deny`, and each `rejected-N/` a rejected one that shares the root's
+  annotations. Sessions without an annotated
   screenshot, and rejections that were not about the page, are left out.
   Fragile-selector rejections are reported as their own row.
 - **Frozen list.** The session names are saved to `manifest.json` on the first

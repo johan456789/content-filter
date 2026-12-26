@@ -4,6 +4,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { readMessage } from "./jev-score.mjs";
 
 const SCRIPT = join(import.meta.dir, "jev-check.mjs");
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
@@ -96,3 +97,10 @@ test("a rejected folder uses the session's screenshot, and the summary compares 
   writeFileSync(join(dir, "prompt.txt"), "hide the other thing\n");
   expect(run(["--summary", "--dataset", join(tmp, "data")])).toContain("1000000006-session: stale");
 }, 60000);
+
+test("drops whole attachment names, spaces and all, from the instruction", () => {
+  const dir = item("1000000008-attached", {
+    "prompt.txt": "https://a.com/x Attached file: Screenshot 2026-01-02 at 10.11.12.png (circled box)\nAttached file: image0\nhide it\n",
+  });
+  expect(readMessage(dir)).toBe("(circled box) hide it");
+});
