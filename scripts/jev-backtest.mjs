@@ -269,6 +269,8 @@ function sessionList() {
   return sessions;
 }
 
+const read = (file) => (existsSync(file) ? readFileSync(file, "utf8").trim() : "");
+
 function loadReal() {
   const items = [];
   for (const session of sessionList()) {
@@ -276,12 +278,13 @@ function loadReal() {
     const root = join(datasetDir, session);
     const rootItem = readItem(root);
     const message = readMessage(root);
-    // A session that shipped nothing keeps its last, turned-down candidate here.
-    const label = join(root, "label.txt");
-    const denied = existsSync(label) && readFileSync(label, "utf8").trim() === "deny";
-    if (!denied) items.push({ id: session, session, kind: "approved", message, ...rootItem });
-    for (const r of readdirSync(root).filter((f) => f.startsWith("rejected-")).sort()) {
-      const id = `${session}/${r}`;
+    const folders = readdirSync(root).filter((f) => f.startsWith("rejected-")).sort();
+    // A session that shipped nothing keeps its last, turned-down candidate at the
+    // root. It counts as a rejection unless a rejected-N/ folder already has it.
+    if (read(join(root, "label.txt")) !== "deny") items.push({ id: session, session, kind: "approved", message, ...rootItem });
+    else if (!folders.some((f) => read(join(root, f, "rule.txt")) === read(join(root, "rule.txt")))) folders.push(".");
+    for (const r of folders) {
+      const id = r === "." ? session : `${session}/${r}`;
       if (NOT_ON_MERIT.includes(id)) continue;
       items.push({
         id,
