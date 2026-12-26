@@ -169,3 +169,6 @@ news.ebc.net.tw##.article_controls
 
 ! euronews.com article "Listen to this article" text-to-speech player (the shell also holds its loading skeleton)
 euronews.com##.tts-shell
+
+! androidauthority.com in-article "Deals we're watching" affiliate box
+androidauthority.com##div[data-deals-root]
