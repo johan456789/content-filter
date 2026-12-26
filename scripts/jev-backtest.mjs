@@ -271,6 +271,10 @@ function sessionList() {
 
 const read = (file) => (existsSync(file) ? readFileSync(file, "utf8").trim() : "");
 
+// The rule and its pair images say whether two folders hold the same candidate.
+const candidate = (dir) =>
+  sha([read(join(dir, "rule.txt")), ...readItem(dir).pairs.flatMap((p) => [p.before, p.after]).map((f) => sha(readFileSync(f)))].join("\n"));
+
 function loadReal() {
   const items = [];
   for (const session of sessionList()) {
@@ -279,10 +283,11 @@ function loadReal() {
     const rootItem = readItem(root);
     const message = readMessage(root);
     const folders = readdirSync(root).filter((f) => f.startsWith("rejected-")).sort();
-    // A session that shipped nothing keeps its last, turned-down candidate at the
-    // root. It counts as a rejection unless a rejected-N/ folder already has it.
-    if (read(join(root, "label.txt")) !== "deny") items.push({ id: session, session, kind: "approved", message, ...rootItem });
-    else if (!folders.some((f) => read(join(root, f, "rule.txt")) === read(join(root, "rule.txt")))) folders.push(".");
+    // An unlabelled root is still open. A session that shipped nothing keeps its
+    // last, turned-down candidate there: a rejection, unless rejected-N/ has it.
+    const label = read(join(root, "label.txt"));
+    if (label === "approve") items.push({ id: session, session, kind: "approved", message, ...rootItem });
+    else if (label === "deny" && !folders.some((f) => candidate(join(root, f)) === candidate(root))) folders.push(".");
     for (const r of folders) {
       const id = r === "." ? session : `${session}/${r}`;
       if (NOT_ON_MERIT.includes(id)) continue;

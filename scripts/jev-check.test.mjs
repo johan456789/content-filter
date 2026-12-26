@@ -105,13 +105,16 @@ test("drops whole attachment names, spaces and all, from the instruction", () =>
   expect(readMessage(dir)).toBe("(circled box) hide it");
 });
 
-test("the backtest counts a denied root as a rejection, once", () => {
+test("the backtest takes labels from the root and counts a denied one once", () => {
   const { "rule.txt": _, ...images } = full;
   const root = { ...full, "label.txt": "deny\n" };
   item("data2/2000000001-shipped-nothing", root);
   item("data2/2000000001-shipped-nothing/rejected-1", { ...images, "rule.txt": "a.com##.earlier\n" });
   item("data2/2000000002-already-closed", root);
   item("data2/2000000002-already-closed/rejected-1", full);
+  item("data2/2000000003-same-rule-other-pair", root);
+  item("data2/2000000003-same-rule-other-pair/rejected-1", { ...images, "output-2-after-x.png": Buffer.concat([PNG, Buffer.from("x")]), "rule.txt": full["rule.txt"] });
+  item("data2/2000000004-still-open", full);
 
   const args = ["--preload", join(tmp, "stub.js"), join(import.meta.dir, "jev-backtest.mjs")];
   const r = Bun.spawnSync(["bun", ...args, "--dataset", join(tmp, "data", "data2"), "--out", join(tmp, "c5"), "--only", "20000"], {
@@ -122,5 +125,7 @@ test("the backtest counts a denied root as a rejection, once", () => {
     "2000000001-shipped-nothing [rejected]",
     "2000000001-shipped-nothing/rejected-1 [rejected]",
     "2000000002-already-closed/rejected-1 [rejected]",
+    "2000000003-same-rule-other-pair [rejected]",
+    "2000000003-same-rule-other-pair/rejected-1 [rejected]",
   ]);
 }, 60000);
