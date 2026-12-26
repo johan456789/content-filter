@@ -581,3 +581,7 @@ cht.com.tw##.goTop
 ! sports.ltn.com.tw article header row (font-size, 留言, share, 加入Google首選; keep the timestamp) and the fixed TOP button
 sports.ltn.com.tw##.whitecon.article > .function > :not(.time)
 sports.ltn.com.tw###top
+
+! news.ebc.net.tw floating 我要爆料 tab and 推播秘書 avatar
+news.ebc.net.tw##.bottom_fixbox .report_box
+news.ebc.net.tw##.bottom_fixbox .secretary

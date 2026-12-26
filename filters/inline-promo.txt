@@ -163,3 +163,6 @@ tw.news.yahoo.com###promote-banner
 
 ! androidauthority.com "Get more Android Authority in Google / Add to favorites" box under the hero image
 androidauthority.com##div:has(> p + a[href*="andauth.co/AAGoogle"])
+
+! news.ebc.net.tw 聽新聞 audio player and A-/A+ font size row under the byline
+news.ebc.net.tw##.article_controls

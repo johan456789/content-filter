@@ -190,3 +190,6 @@ tw.carousell.com##div:has(> div > div > div > div > [id*="_Search_RSB_"][id$="-c
 tw.carousell.com##div:has(> div > div > div > [id^="banner-ad-"][id$="-container"])
 tw.carousell.com##[id^="native-ad-"]
 tw.carousell.com##div:has(> div > div > [data-testid="ad-sense-container"])
+
+! news.ebc.net.tw empty in-article "廣告 / 請繼續往下閱讀" slots left behind when the ad is blocked
+news.ebc.net.tw##.ad_box.ad_row_box
