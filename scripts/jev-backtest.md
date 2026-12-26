@@ -170,4 +170,20 @@ themselves picked using all the data. Expect some bad rules to pass in live use.
 These two rows come from a one-off analysis of the saved answers, not from the
 script.
 
+## Live trial
+
+`jev-check.mjs` scores one candidate folder with `v13` at 3 calls and writes
+`jev.json` there. It only says "Jev would pass this" (below 0.55) or "Jev isn't
+sure". `jev-score.mjs` holds the method for both scripts.
+
+```bash
+bun scripts/jev-check.mjs dataset/<item>/ --env-file /path/to/.dev.vars
+bun scripts/jev-check.mjs --summary    # verdicts against labels, from the main checkout's dataset/
+bun test ./scripts/jev-check.test.mjs  # no request leaves the machine
+```
+
+Changing anything in the method means a new version number in `jev-check.mjs`.
+
+## Cost
+
 A `v13` candidate at 3 calls used 82,381 input tokens on average, about $0.0035.
