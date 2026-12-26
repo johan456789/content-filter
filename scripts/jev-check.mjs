@@ -50,11 +50,11 @@ function readCandidate(dir) {
   };
 }
 
-// Covers the rule and every image, so that a result left over from an earlier
-// candidate can be told apart.
+// Covers the rule, the instruction's text and every image, so that a result left
+// over from an earlier candidate or input can be told apart.
 function hashOf(dir, item) {
   const files = [join(dir, "rule.txt"), ...item.annotations, ...item.pairs.flatMap((p) => [p.before, p.after])];
-  return sha(files.map((f) => `${basename(f)} ${sha(readFileSync(f))}`).join("\n"));
+  return sha([item.message, ...files.map((f) => `${basename(f)} ${sha(readFileSync(f))}`)].join("\n"));
 }
 
 async function check(dir) {
@@ -135,11 +135,13 @@ function summary(dataset) {
   const rows = [];
   const skipped = [];
   const seen = new Set();
+  const unchecked = [];
+  let first; // the first session with a check: the trial's start
   const folders = (dir, pattern) =>
     readdirSync(dir, { withFileTypes: true })
       .filter((e) => e.isDirectory() && pattern.test(e.name))
       .map((e) => e.name)
-      .sort();
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
   for (const session of folders(dataset, /./)) {
     const root = join(dataset, session);
@@ -148,7 +150,11 @@ function summary(dataset) {
     for (const name of [...folders(root, /^rejected-\d+$/), "."]) {
       const dir = join(root, name);
       const id = name === "." ? session : `${session}/${name}`;
-      if (!existsSync(join(dir, "jev.json"))) continue;
+      if (!existsSync(join(dir, "jev.json"))) {
+        if (["approve", "deny"].includes(read(join(dir, "label.txt")))) unchecked.push({ id, session });
+        continue;
+      }
+      first ??= session;
       try {
         const jev = JSON.parse(readFileSync(join(dir, "jev.json"), "utf8"));
         const label = read(join(dir, "label.txt"));
@@ -165,6 +171,10 @@ function summary(dataset) {
     }
   }
 
+  // Older sessions never had a check, so only later ones are named.
+  const missed = unchecked.filter((u) => first && u.session >= first);
+  skipped.push(...missed.map((u) => `${u.id}: no check recorded`));
+
   const count = (verdict, label) => rows.filter((r) => r.verdict === verdict && r.label === label).length;
   const bad = rows.filter((r) => r.verdict === "pass" && r.label === "deny");
   return [
@@ -173,6 +183,7 @@ function summary(dataset) {
     ...rows.map((r) => `| ${r.id} | ${r.verdict} | ${r.label} | ${r.score.toFixed(3)} |`),
     "",
     `${rows.length} labelled candidates.`,
+    `${unchecked.length} labelled candidates have no check recorded, ${missed.length} of them since the first checked session.`,
     "| | approve | deny |",
     "|---|---|---|",
     `| Jev would pass | ${count("pass", "approve")} | ${count("pass", "deny")} |`,

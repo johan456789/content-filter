@@ -76,6 +76,8 @@ test("says why when there is no key or no user screenshot", () => {
 
 test("a rejected folder uses the session's screenshot, and the summary compares labels", () => {
   const dir = item("1000000006-session", { ...full, "label.txt": "approve\n" });
+  item("1000000000-before-the-trial", { ...full, "label.txt": "approve\n" });
+  item("1000000007-missed", { ...full, "label.txt": "deny\n" });
   const { "input-annotation-1.png": _, ...rest } = full;
   const rejected = item("1000000006-session/rejected-1", { ...rest, "rule.txt": "a.com##.y\n", "label.txt": "deny\n" });
   expect(run([dir], {}, "c4")).toBe("Jev would pass this");
@@ -87,4 +89,10 @@ test("a rejected folder uses the session's screenshot, and the summary compares 
   expect(text).toContain("| Jev would pass | 1 | 1 |");
   expect(text).toContain("Bad rules Jev would have passed: 1000000006-session/rejected-1");
   expect(text).toContain("1000000001-good: stale");
+  expect(text).toContain("2 labelled candidates have no check recorded, 1 of them since");
+  expect(text).toContain("1000000007-missed: no check recorded");
+  expect(text).not.toContain("before-the-trial");
+
+  writeFileSync(join(dir, "prompt.txt"), "hide the other thing\n");
+  expect(run(["--summary", "--dataset", join(tmp, "data")])).toContain("1000000006-session: stale");
 }, 60000);
