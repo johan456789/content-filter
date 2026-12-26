@@ -156,6 +156,23 @@ After committing, take **cropped** before/after screenshots showing the element:
 
 This gives the user a clear visual confirmation the filter works.
 
+### 7b. Jev check (trial)
+
+On trial: each candidate is posted with a second opinion from TypeSafe's Jev model, to
+compare later with the user's decisions. After capturing the pairs and **before posting
+them** (step 7.4), put `prompt.txt`, the user's `input-annotation-N` files, this candidate's
+`output-N` pairs and `rule.txt` in the dataset item folder (see *Review dataset*), then run:
+
+```bash
+bun scripts/jev-check.mjs dataset/<epoch>-<slug>/ \
+  --env-file ~/Developer/chrome_extensions/smart-dictionary/worker/.dev.vars
+```
+
+Add the one line it prints to your post. It is information only: never change, skip,
+approve or merge anything because of it, and still wait for the user (step 8). If it says
+the check is unavailable, post that line and carry on. Run it again for every new
+candidate. It sends the screenshots and the instruction's text to TypeSafe.
+
 ### 8. Wait for user approval before merge and push (MANDATORY)
 
 After step 7, **stop and wait**. Do **not** move `main` (merge) or push to the
@@ -258,12 +275,14 @@ dataset/<epoch>-<slug>/
 ├── rule.txt                        accepted rule set, verbatim as shipped
 ├── label.txt                       approve | deny
 ├── note.txt                        optional: gaps, caveats, provenance
+├── jev.json                        written by the Jev check (step 7b)
 ├── rejected-1/                     one folder per candidate the user turned down
 │   ├── rule.txt                    the candidate exactly as it was posted
 │   ├── label.txt                   deny
 │   ├── note.txt                    the user's reject reason, quoted
 │   ├── output-1-before-<name>.png
-│   └── output-2-after-<name>.png
+│   ├── output-2-after-<name>.png
+│   └── jev.json
 └── rejected-2/                     numbered in order of rejection
     └── ...
 ```
@@ -291,7 +310,7 @@ dataset/<epoch>-<slug>/
   missing element ("you missed the scroll-to-top button") is a rejection, not a
   continuation: `rejected-N/` is written first, then the next candidate is designed.
 - `rejected-N/` holds the candidate verbatim, `label.txt: deny`, a `note.txt` quoting the
-  user's reason, and that candidate's own before/after pair. N increments per rejection;
+  user's reason, that candidate's own before/after pair and its `jev.json`. N increments per rejection;
   never merge two rejections into one folder.
 - **Copy, don't move.** The rejected pair is copied into `rejected-N/`; the accepted pair
   keeps its `output-N` numbering at the root (1→2, 3→4). A duplicate PNG is cheaper than a
