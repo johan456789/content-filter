@@ -585,3 +585,6 @@ sports.ltn.com.tw###top
 ! news.ebc.net.tw floating 我要爆料 tab and 推播秘書 avatar
 news.ebc.net.tw##.bottom_fixbox .report_box
 news.ebc.net.tw##.bottom_fixbox .secretary
+
+! cycu.edu.tw floating side buttons: 快速連結 / 全文檢索 / 分眾專區 / ENGLISH
+cycu.edu.tw###side-menu-type-box
