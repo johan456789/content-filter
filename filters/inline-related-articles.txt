@@ -125,3 +125,6 @@ mirrormedia.mg##div:has(> a[data-story-list="referral_contents"])
 ! bbc.com articles: the in-body single-story promo link between two rules. :only-child keeps the
 ! multi-card related block at the end of the article out of the match.
 bbc.com##div:has(> div[data-testid="links-grid"] > [data-testid="chester-card"]:only-child)
+
+! makeuseof.com "Next ->" series card above the article body (keeps the "part of a directory" line)
+makeuseof.com##.w-article-series > .article-series
