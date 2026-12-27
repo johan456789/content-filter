@@ -164,9 +164,11 @@ them** (step 7.4), put `prompt.txt`, the user's `input-annotation-N` files, this
 `output-N` pairs and `rule.txt` in the dataset item folder (see *Review dataset*), then run:
 
 ```bash
-bun scripts/jev-check.mjs dataset/<epoch>-<slug>/ \
-  --env-file ~/Developer/chrome_extensions/smart-dictionary/worker/.dev.vars
+bun scripts/jev-check.mjs dataset/<epoch>-<slug>/
 ```
+
+It reads `TYPESAFE_API_KEY` from `.env` in the main checkout. That file is gitignored: never
+commit, copy or print the key. If it is missing, ask the user to create it.
 
 Add the one line it prints to your post. It is information only: never change, skip,
 approve or merge anything because of it, and still wait for the user (step 8). If it says

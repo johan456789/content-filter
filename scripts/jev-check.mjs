@@ -10,7 +10,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { createScorer, MODEL, readItem, readMessage, sha, V13 } from "./jev-score.mjs";
+import { createScorer, mainCheckout, MODEL, readItem, readMessage, sha, V13 } from "./jev-score.mjs";
 
 const VERSION = "v13";
 const CALLS = 3;
@@ -120,14 +120,6 @@ async function check(dir) {
 }
 
 // ---------- summary ----------
-
-// `dataset/` is gitignored and lives in the main checkout. In a workspace,
-// `.git` is a file that points back to it.
-function mainCheckout() {
-  const git = join(ROOT, ".git");
-  if (!existsSync(git) || statSync(git).isDirectory()) return ROOT;
-  return resolve(ROOT, readFileSync(git, "utf8").replace(/^gitdir:\s*/, "").trim(), "../../..");
-}
 
 const read = (file) => (existsSync(file) ? readFileSync(file, "utf8").trim() : "");
 
