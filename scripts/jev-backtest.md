@@ -9,10 +9,11 @@ review dataset. It only measures: nothing in the workflow calls it.
 ```bash
 bun install && bunx playwright install chromium   # once
 bun scripts/jev-backtest.mjs --dataset /path/to/dataset \
-  --env-file /path/to/.dev.vars --calls 3 --margin 0.9
+  --calls 3 --margin 0.9
 ```
 
-The key comes from `TYPESAFE_API_KEY`, in the environment or in `--env-file`.
+The key is `TYPESAFE_API_KEY` in the main checkout's `.env` (gitignored). Setting
+it in the environment or passing another file with `--env-file` also works.
 The run sends TypeSafe the dataset's screenshots and, from `v5` on, the text of
 `prompt.txt` with links, mentions and attachment names removed. Notes, labels,
 folder names and file names are never sent.
@@ -179,7 +180,7 @@ script.
 sure". `jev-score.mjs` holds the method for both scripts.
 
 ```bash
-bun scripts/jev-check.mjs dataset/<item>/ --env-file /path/to/.dev.vars
+bun scripts/jev-check.mjs dataset/<item>/
 bun scripts/jev-check.mjs --summary    # verdicts against labels, from the main checkout's dataset/
 bun test ./scripts/jev-check.test.mjs  # no request leaves the machine
 ```

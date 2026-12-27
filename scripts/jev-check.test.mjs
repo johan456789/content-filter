@@ -69,7 +69,8 @@ test("gives up after the time limit", () => {
 
 test("says why when there is no key or no user screenshot", () => {
   const dir = item("1000000004-nokey", full);
-  expect(run([dir], { TYPESAFE_API_KEY: "" })).toBe("Jev check unavailable: set TYPESAFE_API_KEY or pass --env-file");
+  const env = join(tmp, "test.env"); // never the real .env
+  expect(run([dir, "--env-file", env], { TYPESAFE_API_KEY: "" })).toBe(`Jev check unavailable: no TYPESAFE_API_KEY in ${env}`);
   const bare = item("1000000005-noshot", { "rule.txt": "a.com##.x\n" });
   expect(run([bare])).toBe("Jev check unavailable: no user screenshot");
   expect(json(bare).reason).toBe("no user screenshot");

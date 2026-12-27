@@ -3,8 +3,8 @@
 // questions are recorded in scripts/jev-backtest.md.
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { chromium } from "playwright";
 import { analyse } from "./jev-diff.mjs";
 
@@ -13,6 +13,15 @@ const ENDPOINT = "https://api.typesafe.ai/v1/systemone";
 const PREP_VERSION = "p1";
 
 export const sha = (x) => createHash("sha256").update(x).digest("hex");
+
+// `dataset/` and `.env` are gitignored and live in the main checkout. In a
+// workspace, `.git` is a file that points back to it.
+export function mainCheckout() {
+  const root = resolve(import.meta.dir, "..");
+  const git = join(root, ".git");
+  if (!existsSync(git) || statSync(git).isDirectory()) return root;
+  return resolve(root, readFileSync(git, "utf8").replace(/^gitdir:\s*/, "").trim(), "../../..");
+}
 
 // ---------- questions ----------
 
@@ -94,7 +103,7 @@ export function readMessage(dir) {
 // ---------- scoring ----------
 
 // `version` names the questions; `legacy` is one of the backtest's first ones.
-export function createScorer({ version, legacy, model = MODEL, outDir, offline = false, envFile, calls = 1 }) {
+export function createScorer({ version, legacy, model = MODEL, outDir, offline = false, envFile = join(mainCheckout(), ".env"), calls = 1 }) {
   for (const d of ["images", "cache", "derived"]) mkdirSync(join(outDir, d), { recursive: true });
 
   let browser, page;
@@ -268,11 +277,11 @@ export function createScorer({ version, legacy, model = MODEL, outDir, offline =
   function loadKey() {
     if (apiKey) return apiKey;
     apiKey = process.env.TYPESAFE_API_KEY;
-    if (!apiKey && envFile) {
+    if (!apiKey && existsSync(envFile)) {
       const m = readFileSync(envFile, "utf8").match(/^\s*TYPESAFE_API_KEY\s*=\s*["']?([^"'\s#]+)/m);
       apiKey = m?.[1];
     }
-    if (!apiKey) throw new Error("set TYPESAFE_API_KEY or pass --env-file");
+    if (!apiKey) throw new Error(`no TYPESAFE_API_KEY in ${envFile}`);
     return apiKey;
   }
 
