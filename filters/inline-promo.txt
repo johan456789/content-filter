@@ -172,3 +172,6 @@ euronews.com##.tts-shell
 
 ! androidauthority.com in-article "Deals we're watching" affiliate box
 androidauthority.com##div[data-deals-root]
+
+! macobserver.com in-article "Don't miss the best of The Mac Observer" box (Google favorites, social buttons, email signup)
+macobserver.com##.tmo-ghub
