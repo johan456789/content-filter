@@ -178,3 +178,6 @@ macobserver.com##.tmo-ghub
 
 ! CBS News: "Add CBS News on Google" button under the article byline
 cbsnews.com##.content__google
+
+! How-To Geek: in-article "XDB Builder" PC-planner promo widget
+howtogeek.com##.vx-planner
