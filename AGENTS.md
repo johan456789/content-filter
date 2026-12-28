@@ -170,14 +170,28 @@ bun scripts/jev-check.mjs dataset/<epoch>-<slug>/
 It reads `TYPESAFE_API_KEY` from `.env` in the main checkout. That file is gitignored: never
 commit, copy or print the key. If it is missing, ask the user to create it.
 
-Add the one line it prints to your post. It is information only: never change, skip,
-approve or merge anything because of it, and still wait for the user (step 8). If it says
-the check is unavailable, post that line and carry on. Run it again for every new
-candidate. It sends the screenshots and the instruction's text to TypeSafe.
+Add the one line it prints to your post. The line decides step 8: exactly
+`Jev would pass this` lets you merge without waiting, anything else (`isn't sure`,
+`unavailable`) means wait for the user. Never drop or reject a candidate because of it.
+Run it again for every new candidate. It sends the screenshots and the instruction's text
+to TypeSafe.
 
-### 8. Wait for user approval before merge and push (MANDATORY)
+### 8. Merge: at once on a Jev pass, otherwise after user approval (MANDATORY)
 
-After step 7, **stop and wait**. Do **not** move `main` (merge) or push to the
+**Jev pass → merge right away.** If step 7b printed exactly `Jev would pass this`, move
+`main` to your commit, push, then post the rule and before/after pairs, saying it is already
+live and that the user can ask for a revert. Still wait for approval if you could not verify
+the rule on the live page, you have an open doubt about the result, or the change touches
+anything besides filter rules (scripts, docs, `AGENTS.md`).
+
+- Do **not** write `label.txt` for an auto-merged item: the user has not judged it. Add
+  "auto-merged on Jev pass" to its `note.txt` and copy the folder to the main checkout as
+  usual (the lint's missing-label error is expected).
+- If the user later says it is fine, write `approve` in the main checkout's copy. If they
+  ask for a revert, remove the rule in a new commit (no history rewrite), push, and write
+  `deny` there with the reason quoted in `note.txt`.
+
+**Everything else waits.** After step 7, **stop and wait**. Do **not** move `main` (merge) or push to the
 remote until the user explicitly approves the rule in the thread (e.g. "looks good",
 "ship it", "approve"). Until then:
 
@@ -303,7 +317,7 @@ dataset/<epoch>-<slug>/
 - `label.txt` — `approve` or `deny`, decided at close: `approve` = the user approved
   and the rule was merged to main and pushed, `deny` = the user turned it down. Do not
   guess from message keywords; the user's decision in the thread is the label.
-  **Never merge or push before the user explicitly approves** (see step 8).
+  **Never merge or push before the user explicitly approves**, except on a Jev pass (step 8).
 
 ### Rejected candidates
 
