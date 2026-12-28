@@ -591,3 +591,6 @@ cycu.edu.tw###side-menu-type-box
 
 ! PChome 24h: floating "download the app" banner above the bottom tab bar
 24h.pchome.com.tw##.c-notification:has(.o-icons--24hSm)
+
+! FT: social share icons (X, Facebook, LinkedIn, WhatsApp); keeps the gift "Share" and "Save" buttons
+ft.com##[data-toolbar="share"] > li[data-share]
