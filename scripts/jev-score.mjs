@@ -270,6 +270,12 @@ export function createScorer({ version, legacy, model = MODEL, outDir, offline =
       ),
       assets: scope.befores || scope.focus ? Object.fromEntries(Object.entries(assets).filter(([ref]) => JSON.stringify(state).includes(ref))) : assets,
     };
+    // A text-only request has no screenshot for the wording to point at.
+    if (!legacy && !shots.length) {
+      delete body.state.user_screenshots;
+      for (const q of Object.values(body.questions))
+        q.instructions = q.instructions.replace("`user_screenshots`, and `user_message` if there is one, show", "`user_message` says");
+    }
     return { body, asked };
   }
 

@@ -67,14 +67,22 @@ test("gives up after the time limit", () => {
   expect(json(dir).verdict).toBe("unavailable");
 }, 60000);
 
-test("says why when there is no key or no user screenshot", () => {
+test("says why when there is no key or nothing from the user", () => {
   const dir = item("1000000004-nokey", full);
   const env = join(tmp, "test.env"); // never the real .env
   expect(run([dir, "--env-file", env], { TYPESAFE_API_KEY: "" })).toBe(`Jev check unavailable: no TYPESAFE_API_KEY in ${env}`);
   const bare = item("1000000005-noshot", { "rule.txt": "a.com##.x\n" });
-  expect(run([bare])).toBe("Jev check unavailable: no user screenshot");
-  expect(json(bare).reason).toBe("no user screenshot");
+  expect(run([bare])).toBe("Jev check unavailable: no user screenshot or message");
+  expect(json(bare).reason).toBe("no user screenshot or message");
 });
+
+test("checks a text-only request from the message alone", () => {
+  const { "input-annotation-1.png": _, ...rest } = full;
+  const dir = join(tmp, "text-only", "1000000009-text");
+  mkdirSync(dir, { recursive: true });
+  for (const [file, content] of Object.entries({ ...rest, "prompt.txt": "remove the button\n" })) writeFileSync(join(dir, file), content);
+  expect(run([dir], {}, "c6")).toBe("Jev would pass this");
+}, 60000);
 
 test("a rejected folder uses the session's screenshot, and the summary compares labels", () => {
   const dir = item("1000000006-session", { ...full, "label.txt": "approve\n" });

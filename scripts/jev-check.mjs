@@ -81,7 +81,7 @@ async function check(dir) {
   try {
     if (!isDir) return unavailable("no such item folder");
     const item = readCandidate(dir);
-    if (!item.annotations.length) return unavailable("no user screenshot");
+    if (!item.annotations.length && !item.message) return unavailable("no user screenshot or message");
     if (!item.pairs.length) return unavailable("no before/after pair");
     if (!existsSync(join(dir, "rule.txt"))) return unavailable("no rule.txt");
     hash = hashOf(dir, item);
