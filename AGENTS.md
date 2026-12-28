@@ -180,9 +180,10 @@ to TypeSafe.
 
 **Jev pass → merge right away.** If step 7b printed exactly `Jev would pass this`, move
 `main` to your commit, push, then post the rule and before/after pairs, saying it is already
-live and that the user can ask for a revert. Still wait for approval if you could not verify
-the rule on the live page, you have an open doubt about the result, or the change touches
-anything besides filter rules (scripts, docs, `AGENTS.md`).
+live and that the user can ask for a revert. A test on the user's saved page (step 1b) counts
+even if the live page does not show the element; say so in the post. Still wait for approval
+if you have an open doubt about the result, or the change touches anything besides filter
+rules (scripts, docs, `AGENTS.md`).
 
 - Do **not** write `label.txt` for an auto-merged item: the user has not judged it. Add
   "auto-merged on Jev pass" to its `note.txt` and copy the folder to the main checkout as
