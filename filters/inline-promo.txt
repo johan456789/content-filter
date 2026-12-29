@@ -181,3 +181,6 @@ cbsnews.com##.content__google
 
 ! How-To Geek: in-article "XDB Builder" PC-planner promo widget
 howtogeek.com##.vx-planner
+
+! itsfoss.com sponsor banner images inside articles (e.g. the pCloud deal under the table of contents)
+itsfoss.com##a[rel~="sponsored"]:has(> img[src*="/images/banners/"])
