@@ -594,3 +594,6 @@ cycu.edu.tw###side-menu-type-box
 
 ! FT: social share icons (X, Facebook, LinkedIn, WhatsApp); keeps the gift "Share" and "Save" buttons
 ft.com##[data-toolbar="share"] > li[data-share]
+
+! ec.ltn.com.tw article header row (Google 首選, share, font size, 留言); keeps the timestamp
+ec.ltn.com.tw##.whitecon > .function > :not(.time)
