@@ -597,3 +597,6 @@ ft.com##[data-toolbar="share"] > li[data-share]
 
 ! ec.ltn.com.tw article header row (Google 首選, share, font size, 留言); keeps the timestamp
 ec.ltn.com.tw##.whitecon > .function > :not(.time)
+
+! storm.mg mobile bottom action bar (聽新聞 / 留言 / 大廳 / 分享)
+storm.mg##[data-test-comp="ArticleMobileActionBar"]
