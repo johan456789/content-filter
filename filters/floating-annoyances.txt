@@ -600,3 +600,7 @@ ec.ltn.com.tw##.whitecon > .function > :not(.time)
 
 ! storm.mg mobile bottom action bar (聽新聞 / 留言 / 大廳 / 分享)
 storm.mg##[data-test-comp="ArticleMobileActionBar"]
+
+! techradar.com cross-site brand bar (techradar | techradar pro | trg) on top of the header; on phones also close the gap it leaves
+techradar.com##.primary-nav > div[class*="sub-brands-bar"]
+techradar.com##body.sticky-navigation.supernav-present:matches-media((max-width: 699px)):style(margin-top: 60px !important)
