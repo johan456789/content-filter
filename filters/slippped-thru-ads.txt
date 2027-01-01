@@ -193,3 +193,5 @@ tw.carousell.com##div:has(> div > div > [data-testid="ad-sense-container"])
 
 ! news.ebc.net.tw empty in-article "廣告 / 請繼續往下閱讀" slots left behind when the ad is blocked
 news.ebc.net.tw##.ad_box.ad_row_box
+! GSMArena mobile: wrappers that keep a blank 250-310px gap for an unfilled ad slot
+m.gsmarena.com##div:has(> div[id^="div-gpt-ad-"])

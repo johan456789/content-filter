@@ -184,3 +184,6 @@ howtogeek.com##.vx-planner
 
 ! itsfoss.com sponsor banner images inside articles (e.g. the pCloud deal under the table of contents)
 itsfoss.com##a[rel~="sponsored"]:has(> img[src*="/images/banners/"])
+
+! GSMArena mobile: "Daily deals" affiliate card above the phone title
+m.gsmarena.com##div.deals.widget
