@@ -607,3 +607,6 @@ techradar.com##body.sticky-navigation.supernav-present:matches-media((max-width:
 
 ! PChome 24h: floating back-to-top button (round arrow on phones, "Top" box on desktop)
 24h.pchome.com.tw##.c-toolBar__box--top
+
+! Taipei environmental quality site: floating flask-shaped "Top" button
+tldep.gov.taipei##.FastMenu a.Top
