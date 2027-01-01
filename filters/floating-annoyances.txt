@@ -604,3 +604,6 @@ storm.mg##[data-test-comp="ArticleMobileActionBar"]
 ! techradar.com cross-site brand bar (techradar | techradar pro | trg) on top of the header; on phones also close the gap it leaves
 techradar.com##.primary-nav > div[class*="sub-brands-bar"]
 techradar.com##body.sticky-navigation.supernav-present:matches-media((max-width: 699px)):style(margin-top: 60px !important)
+
+! PChome 24h: floating back-to-top button (round arrow on phones, "Top" box on desktop)
+24h.pchome.com.tw##.c-toolBar__box--top
